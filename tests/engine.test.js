@@ -15,12 +15,16 @@ import {
   EDO_HP,
 } from '../shared/engine.js';
 
-test('CARDS has all 200 cards with unique sequential IDs', () => {
-  assert.equal(CARDS.length, 200);
+test('CARDS has all 500 cards with unique sequential IDs and unique Japanese titles', () => {
+  assert.equal(CARDS.length, 500);
   const ids = new Set(CARDS.map((c) => c.id));
-  assert.equal(ids.size, 200);
-  for (let i = 0; i < 200; i++) {
+  assert.equal(ids.size, 500);
+  const jps = new Set();
+  for (let i = 0; i < 500; i++) {
     assert.equal(CARDS[i].id, i);
+    const key = CARDS[i].jp.toLowerCase();
+    assert.equal(jps.has(key), false, `Duplicate JP title at #${i}: ${CARDS[i].jp}`);
+    jps.add(key);
   }
 });
 
@@ -610,7 +614,7 @@ test('armor break (Lôi Thiết) destroys both timed and permanent armor', async
   assert.equal(G.ps[1].hp, 3700);
 });
 
-test('all 200 cards have authentic Japanese Romaji (jp) and Kanji/Kana (kj) names', () => {
+test('all 500 cards have authentic Japanese Romaji (jp) and Kanji/Kana (kj) names', () => {
   for (const c of CARDS) {
     assert.ok(typeof c.jp === 'string' && c.jp.trim().length > 0, `Missing jp for card ${c.id} (${c.n})`);
     assert.ok(typeof c.kj === 'string' && c.kj.trim().length > 0, `Missing kj for card ${c.id} (${c.n})`);
@@ -669,7 +673,7 @@ test('public auto-trigger cards emit auto_cast with card id while Izanami stays 
   assert.equal(resIzm.events.some((e) => e.k === 'auto_cast'), false);
 });
 
-test('all 200 cards resolve valid VFX+SFX profiles and all manifest/SFX asset files exist', async () => {
+test('all 500 cards resolve valid VFX+SFX profiles and all manifest/SFX asset files exist', async () => {
   const fs = await import('fs');
   const path = await import('path');
   const { getCardFxProfile } = await import('../public/js/skillFxMap.js');

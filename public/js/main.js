@@ -164,7 +164,10 @@ function loadBgmTrack(idx, autoPlay = false) {
   if (linkEl) linkEl.href = tr.url;
 
   const seek = $('bgmSeek');
-  if (seek) seek.value = '0';
+  if (seek) {
+    seek.value = '0';
+    seek.style.setProperty('--pct', '0%');
+  }
   const cur = $('bgmCurTime');
   if (cur) cur.textContent = '0:00';
 
@@ -190,7 +193,10 @@ function updateBgmUi() {
     audio.loop = bgmState.loop;
   }
   const slider = $('bgmVolSlider');
-  if (slider) slider.value = String(effectiveVol);
+  if (slider) {
+    slider.value = String(effectiveVol);
+    slider.style.setProperty('--pct', `${effectiveVol}%`);
+  }
   const pct = $('bgmVolPct');
   if (pct) pct.textContent = `${effectiveVol}%`;
   const muteBtn = $('bgmMuteBtn');
@@ -217,7 +223,9 @@ function initBgmPlayer() {
     const seek = $('bgmSeek');
     if (cur) cur.textContent = fmtTime(audio.currentTime);
     if (seek && audio.duration) {
-      seek.value = String((audio.currentTime / audio.duration) * 100);
+      const p = (audio.currentTime / audio.duration) * 100;
+      seek.value = String(p);
+      seek.style.setProperty('--pct', `${p}%`);
     }
   });
   audio.addEventListener('play', updateBgmUi);
@@ -285,6 +293,7 @@ function topBarHtml(showLeave = false) {
         <div class="vol-ctrl" title="Điều chỉnh âm lượng hiệu ứng game (SFX)">
           <button type="button" id="sfxMuteBtn" class="vol-mute" onclick="appActions.toggleSound()" title="${SFX.muted ? 'Bật âm hiệu ứng' : 'Tắt tiếng hiệu ứng'}">${sfxIcon()}</button>
           <input id="sfxVolSlider" class="vol-slider" type="range" min="0" max="100" value="${curVol}"
+                 style="--pct:${curVol}%"
                  aria-label="Âm lượng hiệu ứng"
                  oninput="appActions.setSoundVolume(this.value)"
                  onchange="appActions.previewSoundVolume()">
@@ -1002,6 +1011,8 @@ window.appActions = {
   },
   bgmSeek(pct) {
     const audio = $('bgmAudio');
+    const seek = $('bgmSeek');
+    if (seek) seek.style.setProperty('--pct', `${Number(pct) || 0}%`);
     if (audio && audio.duration) {
       audio.currentTime = (Number(pct) / 100) * audio.duration;
     }
@@ -1012,8 +1023,10 @@ window.appActions = {
   },
   setSoundVolume(val) {
     const v = SFX.setVolume(val);
+    const slider = $('sfxVolSlider');
     const pct = $('sfxVolPct');
     const btn = $('sfxMuteBtn');
+    if (slider) slider.style.setProperty('--pct', `${v}%`);
     if (pct) pct.textContent = `${v}%`;
     if (btn) btn.textContent = sfxIcon();
   },

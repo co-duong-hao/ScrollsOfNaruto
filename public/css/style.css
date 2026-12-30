@@ -356,7 +356,6 @@ input, select {
   overflow-x: auto;
   overflow-y: hidden;
   min-height: 315px;
-  scrollbar-width: thin;
 }
 
 /* Cards */
